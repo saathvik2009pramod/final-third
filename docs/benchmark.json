@@ -1,0 +1,10 @@
+{
+  "rooms": 50,
+  "ticks": 900,
+  "elapsedMs": 1077,
+  "meanTickMs": 1.1963257422222222,
+  "p95TickMs": 2.2630119999998897,
+  "maxTickMs": 28.333788000000027,
+  "meanSnapshotBytes": 3011,
+  "node": "v24.24.0"
+}
