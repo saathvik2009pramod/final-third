@@ -4,6 +4,12 @@
 
 ![Gameplay menu](docs/screenshots/menu.jpg)
 
+## Play in your browser
+
+**[Play FINAL THIRD — browser preview](https://saathvik2009pramod.github.io/final-third/)**
+
+The GitHub Pages preview includes full matches against AI and training. Online play requires the separate WebSocket backend to be hosted and configured.
+
 ## Play locally
 
 Install Node 24 LTS (Node 22.12+ also supported with explicit type stripping).
@@ -40,7 +46,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-Set `CHROMIUM_PATH` if using an installed browser. `npm run build:client` creates `dist/client`; `npm run build:server` creates `dist/server/index.mjs`. `npm start` starts the built server. CI builds and uploads the production artifacts; generated bundles are intentionally not versioned.
+Set `CHROMIUM_PATH` if using an installed browser. `npm run build:client` creates `dist/client`; `npm run build:server` creates `dist/server/index.mjs`. `npm start` starts the built server. CI builds production artifacts. The committed static GitHub Pages preview is generated with `npm run build:pages`; rebuild and commit its entry points and `docs/play/` whenever updating the game.
 
 - [Architecture and gameplay](docs/architecture.md)
 - [Deployment and environment](docs/deployment.md)

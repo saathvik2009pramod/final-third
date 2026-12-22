@@ -27,3 +27,9 @@ Build `npm ci && npm run build:server`. Start `npm start`. Expose provider PORT,
 ## Security
 
 Never embed production credentials in VITE_ variables. Use HTTPS/WSS in public deployment. Origin validation is a browser control, not authentication; possession of a valid invite code authorizes join, possession of reconnect token authorizes resume. No account credentials or persistent data. Reverse proxy should apply IP-level abuse controls and connection limits; add production monitoring before public exposure. In-memory only; single process until shared room routing and persistent identities are designed.
+
+## GitHub Pages (playable browser preview)
+
+The repository includes a pre-built frontend and entry points for the main branch root or docs publishing folder. Enable GitHub Pages with Deploy from a branch, main, and either /(root) or /docs. The public URL is https://saathvik2009pramod.github.io/final-third/.
+
+Run `npm run build:pages` after any gameplay change and commit index.html, .nojekyll, docs/index.html, docs/.nojekyll and docs/play/ (including removed old hashed assets). The build defaults to an offline preview. Configure VITE_SERVER_URL with a deployed secure WebSocket endpoint during the build to enable online features. No backend runs on GitHub Pages itself.

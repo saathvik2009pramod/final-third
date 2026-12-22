@@ -19,6 +19,9 @@ import {
 import type { Lobby, Message } from "../../../packages/protocol/src/index.ts";
 const app = document.querySelector<HTMLDivElement>("#app")!,
   canvas = document.querySelector<HTMLCanvasElement>("#pitch")!;
+const offlinePreview =
+  import.meta.env.VITE_OFFLINE_PREVIEW === "true" &&
+  !import.meta.env.VITE_SERVER_URL;
 const settings = loadSettings(),
   sound = new Sound(settings);
 let renderer: FieldRenderer;
@@ -145,10 +148,15 @@ function showMenu() {
     '<div class="menu-shade"></div><div class="menu">' +
       header(false) +
       '<main class="hero"><div class="eyebrow"><span class="dot"></span> 5-A-SIDE FOOTBALL</div><h1>THE<br>FINAL <em>THIRD.</em></h1><p>Real football. Real friends. Zero downloads.</p><div class="menu-grid">' +
-      '<button id="quick" class="primary mode"><span><strong>Quick Play</strong><small>Match online opponents</small></span><b>↗</b></button>' +
-      '<button id="friends" class="secondary mode"><span><strong>Play With Friends</strong><small>Create or join a private match</small></span><b>↗</b></button>' +
-      '<button id="offline" class="secondary mode"><span><strong>Play vs AI</strong><small>Full 5v5 offline match</small></span><b>↗</b></button>' +
+      (offlinePreview
+        ? '<button id="offline" class="primary mode"><span><strong>Play vs AI</strong><small>Full 5v5 match — play now</small></span><b>↗</b></button>'
+        : '<button id="quick" class="primary mode"><span><strong>Quick Play</strong><small>Match online opponents</small></span><b>↗</b></button>' +
+          '<button id="friends" class="secondary mode"><span><strong>Play With Friends</strong><small>Create or join a private match</small></span><b>↗</b></button>' +
+          '<button id="offline" class="secondary mode"><span><strong>Play vs AI</strong><small>Full 5v5 offline match</small></span><b>↗</b></button>') +
       '<button id="training" class="secondary mode"><span><strong>Training</strong><small>Find your rhythm</small></span><b>↗</b></button></div>' +
+      (offlinePreview
+        ? '<p class="subtitle">Browser preview · Online rooms require a hosted multiplayer server.</p>'
+        : "") +
       '<div class="menu-minor">' +
       button("settings", "Settings", "quiet") +
       button("controls", "Controls", "quiet") +
@@ -947,14 +955,14 @@ function frame(now: number) {
 const invite = new URL(location.href).searchParams.get("room");
 track("game_loaded");
 showMenu();
-if (invite) {
+if (invite && !offlinePreview) {
   track("invite_opened");
   showFriends(invite);
   startNetwork("join", invite);
 }
 void platform.initialise().then(() => {
   const portalInvite = platform.inviteCode();
-  if (!invite && portalInvite && screen === "menu") {
+  if (!offlinePreview && !invite && portalInvite && screen === "menu") {
     track("invite_opened");
     showFriends(portalInvite);
     startNetwork("join", portalInvite);
