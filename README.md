@@ -8,7 +8,7 @@
 
 **[Play FINAL THIRD — browser preview](https://saathvik2009pramod.github.io/final-third/)**
 
-The GitHub Pages preview includes full matches against AI and training. Online play requires the separate WebSocket backend to be hosted and configured.
+The GitHub Pages preview includes full matches against AI and training. It uses 3D graphics when WebGL is available and automatically falls back to top-down Canvas 2D on unsupported browsers. Online play requires the separate WebSocket backend to be hosted and configured.
 
 ## Play locally
 

@@ -1,5 +1,6 @@
 import "./style.css";
 import { FieldRenderer } from "./render.ts";
+import { CompatibilityRenderer } from "./render-2d.ts";
 import { Controls } from "./input.ts";
 import { Sound } from "./audio.ts";
 import { Network } from "./network.ts";
@@ -24,13 +25,16 @@ const offlinePreview =
   !import.meta.env.VITE_SERVER_URL;
 const settings = loadSettings(),
   sound = new Sound(settings);
-let renderer: FieldRenderer;
+let renderer: FieldRenderer | CompatibilityRenderer;
 try {
+  if (new URL(location.href).searchParams.get("renderer") === "2d")
+    throw Error("Compatibility graphics requested");
   renderer = new FieldRenderer(canvas, settings);
 } catch {
-  app.innerHTML =
-    '<div class="fatal"><h1>Graphics unavailable</h1><p>FINAL THIRD needs a browser with WebGL support. Enable hardware acceleration and reload.</p><button onclick="location.reload()">Retry</button></div>';
-  throw new Error("WebGL unavailable");
+  const replacement = document.createElement("canvas");
+  replacement.id = "pitch";
+  canvas.replaceWith(replacement);
+  renderer = new CompatibilityRenderer(replacement, settings);
 }
 let screen = "menu",
   match: Match | null = null,
@@ -156,6 +160,9 @@ function showMenu() {
       '<button id="training" class="secondary mode"><span><strong>Training</strong><small>Find your rhythm</small></span><b>↗</b></button></div>' +
       (offlinePreview
         ? '<p class="subtitle">Browser preview · Online rooms require a hosted multiplayer server.</p>'
+        : "") +
+      (renderer instanceof CompatibilityRenderer
+        ? '<p class="subtitle">2D compatibility graphics · 3D is used when WebGL is available.</p>'
         : "") +
       '<div class="menu-minor">' +
       button("settings", "Settings", "quiet") +
