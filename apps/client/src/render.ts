@@ -274,11 +274,11 @@ export class FieldRenderer {
     const kit = id < 5 ? 0 : 1,
       skin = ["#9b6040", "#d4a47e", "#693c2e", "#ba8960", "#e4c19b"][id % 5];
     const shirt = this.mesh(
-      "capsule",
+      "box",
       "Shirt",
       teams[kit].color,
-      [0.68, 0.82, 0.5],
-      [0, 1.23, 0],
+      [0.58, 0.55, 0.34],
+      [0, 1.19, 0],
       r,
       true,
     );
@@ -295,8 +295,8 @@ export class FieldRenderer {
       "sphere",
       "Head",
       skin,
-      [0.31, 0.37, 0.32],
-      [0, 1.78, 0],
+      [0.32, 0.39, 0.33],
+      [0, 1.69, 0],
       r,
       true,
     );
@@ -304,10 +304,11 @@ export class FieldRenderer {
       "sphere",
       "Hair",
       "#302923",
-      [0.32, 0.18, 0.33],
-      [0, 1.91, -0.015],
+      [0.33, 0.15, 0.34],
+      [0, 1.81, -0.015],
       r,
     );
+    this.mesh("cylinder", "Neck", skin, [0.19, 0.16, 0.19], [0, 1.5, 0], r);
     const legs: pc.Entity[] = [],
       arms: pc.Entity[] = [];
     for (const d of [-1, 1]) {
@@ -316,20 +317,20 @@ export class FieldRenderer {
       leg.setLocalPosition(d * 0.15, 0.81, 0);
       legs.push(leg);
       this.mesh(
-        "capsule",
+        "cylinder",
         "Leg",
         skin,
-        [0.19, 0.48, 0.2],
-        [0, -0.23, 0],
+        [0.22, 0.39, 0.22],
+        [0, -0.16, 0],
         leg,
         true,
       );
       this.mesh(
-        "capsule",
+        "cylinder",
         "Sock",
         "#ecece0",
-        [0.19, 0.37, 0.2],
-        [0, -0.55, 0],
+        [0.17, 0.38, 0.17],
+        [0, -0.5, 0],
         leg,
       );
       this.mesh(
@@ -342,21 +343,21 @@ export class FieldRenderer {
       );
       const arm = new pc.Entity("Arm");
       r.addChild(arm);
-      arm.setLocalPosition(d * 0.39, 1.48, 0);
+      arm.setLocalPosition(d * 0.32, 1.43, 0);
       arms.push(arm);
       this.mesh(
-        "capsule",
+        "cylinder",
         "Sleeve",
         teams[kit].color,
-        [0.24, 0.33, 0.26],
-        [0, -0.07, 0],
+        [0.22, 0.25, 0.23],
+        [0, -0.09, 0],
         arm,
       );
       this.mesh(
-        "capsule",
+        "cylinder",
         "Forearm",
         skin,
-        [0.15, 0.4, 0.16],
+        [0.14, 0.32, 0.15],
         [0, -0.34, 0],
         arm,
       );
@@ -406,6 +407,10 @@ export class FieldRenderer {
         f.kit = kit;
         f.shirt.render!.material = this.material(teams[kit].color);
         f.shorts.render!.material = this.material(teams[kit].trim);
+        for (const arm of f.arms) {
+          const sleeve = arm.findByName("Sleeve") as pc.Entity;
+          sleeve.render!.material = this.material(teams[kit].color);
+        }
       }
       if (this.first || Math.hypot(pos.x - p.x, pos.z - p.z) > 7)
         f.root.setPosition(p.x, 0, p.z);
@@ -430,7 +435,7 @@ export class FieldRenderer {
       );
     this.ball.rotate(b.vz * dt * 230, 0, -b.vx * dt * 230);
     this.ballShadow.setPosition(b.x, 0.025, b.z);
-    const target = menu ? 1 : Math.max(-11, Math.min(11, b.x * 0.62));
+    const target = menu ? 1 : Math.max(-23, Math.min(23, b.x * 0.86));
     this.cx = this.first
       ? target
       : pc.math.lerp(
@@ -441,15 +446,15 @@ export class FieldRenderer {
     const preset = this.settings.camera,
       wide = preset === "wide",
       close = preset === "close";
-    const z = (wide ? 48 : close ? 28 : 38) / this.settings.zoom,
+    const z = (wide || menu ? 48 : close ? 24 : 32) / this.settings.zoom,
       y =
-        ((wide ? 35 : close ? 20 : 27) * this.settings.cameraHeight) /
+        ((wide || menu ? 35 : close ? 14 : 19) * this.settings.cameraHeight) /
         this.settings.zoom;
     this.camera.setPosition(this.cx - 3, y, z);
     this.camera.lookAt(
       this.cx,
       0,
-      menu ? 0 : Math.max(-3, Math.min(3, b.z * 0.2)),
+      menu ? 0 : Math.max(-5.5, Math.min(5.5, b.z * 0.4)),
     );
     this.first = false;
   }

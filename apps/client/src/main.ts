@@ -1,6 +1,6 @@
 import "./style.css";
 import { FieldRenderer } from "./render.ts";
-import { CompatibilityRenderer } from "./render-2d.ts";
+import { SoftwareRenderer } from "./render-software.ts";
 import { Controls } from "./input.ts";
 import { Sound } from "./audio.ts";
 import { Network } from "./network.ts";
@@ -25,16 +25,19 @@ const offlinePreview =
   !import.meta.env.VITE_SERVER_URL;
 const settings = loadSettings(),
   sound = new Sound(settings);
-let renderer: FieldRenderer | CompatibilityRenderer;
+let renderer: FieldRenderer | SoftwareRenderer;
 try {
-  if (new URL(location.href).searchParams.get("renderer") === "2d")
-    throw Error("Compatibility graphics requested");
+  const renderMode = new URL(location.href).searchParams.get("renderer");
+  if (renderMode === "software" || renderMode === "2d")
+    throw Error("Software 3D requested");
   renderer = new FieldRenderer(canvas, settings);
-} catch {
+  document.body.dataset.renderer = "webgl3d";
+} catch (error) {
+  console.warn("WebGL renderer unavailable; using software 3D:", error);
   const replacement = document.createElement("canvas");
   replacement.id = "pitch";
   canvas.replaceWith(replacement);
-  renderer = new CompatibilityRenderer(replacement, settings);
+  renderer = new SoftwareRenderer(replacement, settings);
 }
 let screen = "menu",
   match: Match | null = null,
@@ -161,8 +164,8 @@ function showMenu() {
       (offlinePreview
         ? '<p class="subtitle">Browser preview · Online rooms require a hosted multiplayer server.</p>'
         : "") +
-      (renderer instanceof CompatibilityRenderer
-        ? '<p class="subtitle">2D compatibility graphics · 3D is used when WebGL is available.</p>'
+      (renderer instanceof SoftwareRenderer
+        ? '<p class="subtitle">Software 3D graphics · Hardware acceleration unavailable.</p>'
         : "") +
       '<div class="menu-minor">' +
       button("settings", "Settings", "quiet") +

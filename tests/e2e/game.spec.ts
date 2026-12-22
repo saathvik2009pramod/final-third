@@ -128,11 +128,12 @@ test("complete offline match, pause, statistics and rematch", async ({
   await expect(page.locator("#score")).toHaveText("0 : 0");
 });
 
-test("2D compatibility renderer starts the same offline game", async ({
-  page,
-}) => {
-  await page.goto("/?renderer=2d");
-  await expect(page.locator("body")).toHaveAttribute("data-renderer", "2d");
+test("Software 3D renderer starts the same offline game", async ({ page }) => {
+  await page.goto("/?renderer=software");
+  await expect(page.locator("body")).toHaveAttribute(
+    "data-renderer",
+    "software3d",
+  );
   await page.getByRole("button", { name: "Play vs AI" }).click();
   await page.getByRole("button", { name: "Kick off" }).click();
   await expect(page.locator("#score")).toHaveText("0 : 0");
