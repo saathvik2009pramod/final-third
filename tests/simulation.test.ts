@@ -142,3 +142,82 @@ describe("simulation", () => {
     expect(parseInput({ ...idle(3), x: 1, z: 1 })?.x).toBeCloseTo(Math.SQRT1_2);
   });
 });
+
+describe("football contact and statistics", () => {
+  it("rebounds a fast ball off a goalpost rather than awarding a goal", () => {
+    const s = makeState();
+    s.phase = "playing";
+    Object.assign(s.ball, {
+      owner: null,
+      x: HALF_X - 0.5,
+      z: 3.7,
+      y: 0.55,
+      vx: 27,
+      vy: 0,
+      vz: 0,
+    });
+    integrateBall(s);
+    expect(s.score[0]).toBe(0);
+    expect(s.ball.vx).toBeLessThan(0);
+    expect(s.event).toBe("POST");
+  });
+  it("credits a completed pass only after teammate possession", () => {
+    const s = makeState();
+    const target = s.players[4];
+    s.phase = "playing";
+    s.stats[0].passes = 1;
+    Object.assign(s.ball, {
+      owner: null,
+      x: target.x - 0.3,
+      z: target.z,
+      y: BALL_R,
+      vx: 2,
+      vy: 0,
+      vz: 0,
+      passFrom: 3,
+    });
+    integrateBall(s);
+    expect(s.ball.owner).toBe(4);
+    expect(s.stats[0].completed).toBe(1);
+    expect(s.ball.passFrom).toBeNull();
+  });
+  it("a well-positioned press wins possession and records a tackle", () => {
+    const m = new Match({ autoSwitch: false });
+    const s = m.state;
+    s.phase = "playing";
+    s.players[3].x = 0;
+    s.players[3].z = 0;
+    s.players[8].x = 0.95;
+    s.players[8].z = 0;
+    Object.assign(s.ball, {
+      owner: 3,
+      x: 0.5,
+      z: 0,
+      y: BALL_R,
+      vx: 0,
+      vy: 0,
+      vz: 0,
+    });
+    m.step([idle(1), { ...idle(1), pass: true }]);
+    expect(s.ball.owner).toBe(8);
+    expect(s.stats[1].tackles).toBe(1);
+  });
+  it("records an actual goalkeeper capture as a save", () => {
+    const s = makeState();
+    const keeper = s.players[5];
+    s.phase = "playing";
+    Object.assign(s.ball, {
+      owner: null,
+      x: keeper.x - 0.45,
+      z: keeper.z,
+      y: 0.7,
+      vx: 9,
+      vy: 0,
+      vz: 0,
+      shotFrom: 3,
+    });
+    integrateBall(s);
+    expect(s.ball.owner).toBe(5);
+    expect(s.stats[1].saves).toBe(1);
+  });
+});

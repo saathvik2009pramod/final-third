@@ -93,3 +93,37 @@ test("offline fallback on failed socket", async ({ page }) => {
   await page.getByRole("button", { name: "Kick off" }).click();
   await expect(page.locator("#score")).toHaveText("0 : 0");
 });
+
+test("complete offline match, pause, statistics and rematch", async ({
+  page,
+}) => {
+  await page.addInitScript(() =>
+    localStorage.setItem("ft-settings", JSON.stringify({ quality: "low" })),
+  );
+  await page.goto("/");
+  await page.getByRole("button", { name: "Play vs AI" }).click();
+  await page.locator("#duration").selectOption("120");
+  await page.getByRole("button", { name: "Kick off" }).click();
+  await expect(page.locator("#score")).toHaveText("0 : 0");
+  await expect(page.locator("#clock")).not.toHaveText("2:00", {
+    timeout: 10000,
+  });
+  await page.keyboard.down("KeyK");
+  await page.waitForTimeout(600);
+  await page.keyboard.up("KeyK");
+  await page.locator("#pause").click();
+  const clock = await page.locator("#clock").textContent();
+  await page.waitForTimeout(1400);
+  expect(await page.locator("#clock").textContent()).toBe(clock);
+  await page.getByRole("button", { name: "Resume" }).click();
+  await page.waitForTimeout(2000);
+  const fps = await page.locator("body").getAttribute("data-fps");
+  console.log("Headless software-rendered low preset sampled FPS:", fps);
+  await expect(page.getByRole("heading", { name: "Full time" })).toBeVisible({
+    timeout: 180000,
+  });
+  await expect(page.getByText("Pass completion")).toBeVisible();
+  await page.screenshot({ path: "docs/screenshots/offline-results.png" });
+  await page.getByRole("button", { name: "Play rematch" }).click();
+  await expect(page.locator("#score")).toHaveText("0 : 0");
+});

@@ -733,3 +733,41 @@ footer {
     width: 94%;
   }
 }
+
+/* Keep lobby and match-result actions above the fold on typical laptop displays. */
+@media (max-height: 780px) {
+  .shell header {
+    padding: 13px 26px;
+  }
+  .shell .panel {
+    padding: 18px 22px;
+  }
+  .shell .panel h1 {
+    font-size: 32px;
+    margin: 6px 0 12px;
+  }
+  .shell .panel label {
+    margin: 7px 0;
+  }
+  .shell .panel .subtitle {
+    margin-bottom: 12px;
+  }
+  .shell .panel .players {
+    margin: 10px 0;
+  }
+  .shell .panel .player-row {
+    padding: 9px;
+  }
+  .shell .panel .stat-list > div {
+    padding: 5px 0;
+  }
+  .shell .panel .result-score {
+    margin: 4px 0;
+  }
+  .shell .panel .result-score strong {
+    font-size: 37px;
+  }
+  .shell footer {
+    padding: 9px 26px;
+  }
+}
